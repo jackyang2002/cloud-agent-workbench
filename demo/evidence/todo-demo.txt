@@ -1,0 +1,16 @@
+$ python todo.py add "写周报"
+已添加 [1] 写周报
+
+$ python todo.py add "买牛奶"
+已添加 [2] 买牛奶
+
+$ python todo.py done 1
+已完成 [1] 写周报
+
+$ python todo.py delete 2
+已删除 [2] 买牛奶
+
+$ python todo.py list
+1. [x] 写周报
+
+共 1 条，未完成 0 条

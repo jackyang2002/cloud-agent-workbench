@@ -1,6 +1,6 @@
 # 云端 Agent 助手工作台 — 开发文档
 
-状态：设计已定，尚未写业务代码。  
+状态：应用已在 Docker 中跑通。代码会话完成了待办工具和后续修改，另一个会话整理了周报。证据在 `demo/evidence/`。  
 考试账号：`jackyang2002`。  
 仓库：`https://github.com/jackyang2002/cloud-agent-workbench`。
 
@@ -81,7 +81,7 @@ Claude Code 认 Anthropic Messages API，靠这些环境变量：
 
 考试页面若给出的就是这套，CLI 直连。
 
-若给出的是 OpenAI 兼容的 Chat Completions，就在同一进程里加一层本地转译：Claude Code 的 `ANTHROPIC_BASE_URL` 指向 `127.0.0.1` 上的转译端口，转译层再去调用考试平台。工具调用要在这一层把 Anthropic `tool_use` 和 OpenAI `tool_calls` 互转。这是本次最大的技术风险，所以转译只在确认平台协议之后再写，不事先做两套完整实现。
+若给出的是 OpenAI 兼容的 Chat Completions，同一进程里的转译层会启用：Claude Code 的 `ANTHROPIC_BASE_URL` 指向 `127.0.0.1` 上的服务端口，转译层再去调用考试平台。工具调用在这一层把 Anthropic `tool_use` 和 OpenAI `tool_calls` 互转。`API_STYLE=openai` 时走这条路径，真实密钥不进入 CLI 环境。
 
 工作台其余部分（会话、文件、流式日志、Docker）不依赖这条协议。
 
@@ -140,7 +140,7 @@ FastAPI（容器内唯一服务，端口 8080）
 6. 成功后把最终文本写成 assistant 消息，状态改为 `completed`。
 7. 非 0 退出、超时或解析不到结果：状态 `failed`，`last_error` 写入 stderr 摘要。用户可以再发一条消息重试。
 
-同一会话已有 `running` 时，新消息返回 409，提示等待结束或取消。
+工作台同一时间只跑一个 Agent。本会话或另一个会话已有 `running` 时，新消息返回 409，提示等待结束或取消。另一个会话仍可以打开、上传和查看文件。
 
 取消向该进程组发 SIGTERM，状态改为 `cancelled`。
 
@@ -188,7 +188,7 @@ claude -p <用户消息>
 
 附加约定：
 
-- 标准输入不使用，提示词走参数。提示词过长时改为临时文件经 `--` 仍不可用的话，就用参数并限制单条消息 32 KB。实现时以 `claude -p` 的实际参数限制为准，超限则把正文先写成工作目录里的 `_prompt.md`，消息里只让 CLI 读取该文件。这一条在编码时用一次空跑核对。
+- 标准输入不使用，提示词走参数。单条消息超过 100 KB 直接拒绝。超过 32000 个字符时，正文写入该会话目录的 `_prompt.md`，参数里只让 CLI 先读这个文件，并且不要把它当成成果。
 - stdout 是 JSON 行，stderr 单独收集，失败时展示末尾若干行。
 - 子进程环境只继承运行所需变量，显式传入 API 相关变量，避免把无关密钥带进去。
 
@@ -226,8 +226,11 @@ claude -p <用户消息>
 | GET | `/api/sessions/{id}/files` | 文件列表 |
 | POST | `/api/sessions/{id}/files` | 上传 |
 | GET | `/api/sessions/{id}/files/content?path=` | 下载或文本内容 |
+| GET | `/api/sessions/{id}/archive` | 把工作目录打成 zip |
+| GET | `/api/examples` | 页面上的示例任务 |
+| POST | `/api/sessions/{id}/examples` | 把 `demo/materials/` 复制进该会话 |
 
-SSE 事件名：`status`、`delta`、`tool`、`done`、`error`。
+`API_STYLE=openai` 时，本进程另外提供 `POST /v1/messages`，只接受 Claude Code 使用的内部密钥。SSE 事件名：`status`、`delta`、`tool`、`done`、`error`。重连时先发 `reset`，再补发已经落盘的事件。
 
 ## 9. 界面
 

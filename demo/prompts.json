@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "todo",
+      "title": "待办工具",
+      "load_materials": false,
+      "prompt": "请在当前目录实现一个单文件命令行待办工具 todo.py，只使用 Python 标准库。\n\n要求：\n- python todo.py add \"买牛奶\" 追加一条未完成事项\n- python todo.py list 列出全部事项，带编号和状态\n- python todo.py done 1 按编号把事项标成完成\n- 数据保存在当前目录的 todo.json\n- 另写 README-todo.md，用三行说明用法\n\n请直接把文件写到当前目录。完成后用简短中文说明改了哪些文件，并实际运行 add、list、done 各一次，确认能跑通。"
+    },
+    {
+      "id": "todo-followup",
+      "title": "继续改待办",
+      "load_materials": false,
+      "prompt": "请在现有的 todo.py 上增加 delete 子命令，按编号删除事项。然后实际运行下面这组命令，把终端里的完整输出写入当前目录的 todo-demo.txt：\n\npython todo.py add \"写周报\"\npython todo.py add \"买牛奶\"\npython todo.py done 1\npython todo.py delete 2\npython todo.py list\n\n如果中途命令失败，先修好 todo.py 再重跑。不要删除已有的 README-todo.md。"
+    },
+    {
+      "id": "report",
+      "title": "整理周报",
+      "load_materials": true,
+      "prompt": "请阅读当前目录里的 meeting-notes.md 和 sales.csv，整理一份 weekly-report.md，放在当前目录。\n\n报告用中文，包含这三节：\n- 本周结论（不超过 3 条）\n- 销售概况（只能使用表里的数字，指出销售额最高和最低的一行，并给出合计）\n- 风险与待办（从纪要里提取，保留负责人）\n\n不要编造材料里没有的数字或决定。"
+    }
+  ]
+}
