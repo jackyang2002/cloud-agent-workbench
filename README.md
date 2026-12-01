@@ -100,5 +100,3 @@ AGENT_MODE=fake DATA_DIR=.data .venv/bin/python -m uvicorn app.main:app --host 1
 - 默认超时 10 分钟，可用 `AGENT_TIMEOUT_SECONDS` 修改，范围 30 到 3600 秒。
 
 设计过程中的取舍写在 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
-
-保存本仓库的 GitHub 链接不等于交卷，交卷以考试平台的提交为准。
